@@ -2,7 +2,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarRail, SidebarSeparator }
 import type { NavBadges } from "@/components/layout/nav-items"
 import { SidebarBrand } from "@/components/layout/sidebar-brand"
 import { SidebarNav } from "@/components/layout/sidebar-nav"
-import { SidebarAccountMenu } from "@/components/layout/sidebar-account-menu"
+import { SidebarAccountMenu, type ApplyFormLink } from "@/components/layout/sidebar-account-menu"
 import { SidebarCollapseButton } from "@/components/layout/sidebar-collapse-button"
 import { cn } from "@/lib/utils"
 
@@ -10,9 +10,10 @@ export type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
   organizationName: string
   portfolio: string
   badges?: NavBadges
+  applyUnits?: ApplyFormLink[]
 }
 
-export function AppSidebar({ organizationName, portfolio, badges, className, ...props }: AppSidebarProps) {
+export function AppSidebar({ organizationName, portfolio, badges, applyUnits, className, ...props }: AppSidebarProps) {
   return (
     <Sidebar collapsible="icon" className={cn(className)} {...props}>
       <SidebarBrand portfolio={portfolio} />
@@ -25,7 +26,7 @@ export function AppSidebar({ organizationName, portfolio, badges, className, ...
 
       <SidebarFooter className="gap-1 border-t border-sidebar-border p-2">
         <SidebarCollapseButton />
-        <SidebarAccountMenu organizationName={organizationName} role="Landlord account" />
+        <SidebarAccountMenu organizationName={organizationName} role="Landlord account" applyUnits={applyUnits} />
       </SidebarFooter>
 
       <SidebarRail />

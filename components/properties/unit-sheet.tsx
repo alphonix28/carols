@@ -99,7 +99,11 @@ export function UnitSheet({
                     The unit stays held until the deposit and first month are paid. Recording that payment
                     turns it into a tenancy.
                   </p>
-                  <Button variant="outline" className="h-11" onClick={() => onRelease(unit.unitCode)}>
+                  <Button
+                    variant="outline"
+                    className="h-11"
+                    onClick={() => onRelease(unit.unitCode)}
+                  >
                     Release the unit
                   </Button>
                 </>

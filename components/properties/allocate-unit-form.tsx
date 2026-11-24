@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
+import { toast } from "@/components/ui/toast"
 import { CheckboxField } from "@/components/shared/checkbox-field"
 import { Illustration } from "@/components/shared/illustration"
 import { ChoiceField } from "@/components/shared/choice-field"
@@ -55,7 +56,16 @@ export function AllocateUnitForm({ unit, candidates, waitingCount, today, onAllo
 
   const [state, formAction, isPending] = useActionState(async (previous: AllocateUnitState, formData: FormData) => {
     const result = await allocateUnit(previous, formData)
-    if (result.status === "saved") onAllocated(result.unitCode, result.allocation, result.message)
+    if (result.status === "saved") {
+      onAllocated(result.unitCode, result.allocation, result.message)
+      toast.add({
+        title: `${result.unitCode} allocated to ${result.allocation.name}`,
+        description: result.message,
+        type: "success",
+      })
+    } else if (result.status === "error") {
+      toast.add({ title: `${unit.unitCode} not allocated`, description: result.message, type: "error" })
+    }
     return result
   }, idle)
   const errors = state.status === "error" ? state.errors : {}

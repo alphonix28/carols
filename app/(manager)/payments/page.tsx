@@ -1,8 +1,8 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
-import { DownloadIcon, PlusIcon, SendIcon } from "lucide-react"
+import { DownloadIcon } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PageContainer } from "@/components/layout/page-container"
 import {
@@ -16,11 +16,14 @@ import { FilterLinks } from "@/components/shared/filter-links"
 import { ListPagination } from "@/components/shared/list-pagination"
 import type { IllustrationName } from "@/components/shared/illustration"
 import { SampleDataNotice } from "@/components/shared/sample-data-notice"
+import { SendRemindersSheet } from "@/components/dashboard/send-reminders-sheet"
+import { RecordPaymentSheet } from "@/components/payments/record-payment-sheet"
 import { RentOverview } from "@/components/payments/rent-overview"
 import { RentRoll } from "@/components/payments/rent-roll"
 import { formatMonth } from "@/lib/format"
 import { monthlyCollections } from "@/lib/reports"
 import { paginate, parsePage } from "@/lib/pagination"
+import { paymentTenants, reminderPreview } from "@/lib/reminders"
 import {
   countForFilter,
   filterRentRoll,
@@ -29,6 +32,7 @@ import {
   summarizeRentRoll,
   type RentFilter,
 } from "@/lib/rent"
+import { TODAY } from "@/lib/sample-analytics"
 import { SAMPLE_MONTH, rentRoll } from "@/lib/sample-data"
 
 export const metadata: Metadata = { title: "Payments" }
@@ -88,10 +92,10 @@ async function FilteredRentRoll({ searchParams }: { searchParams: PageProps<"/pa
           }))}
         />
         {owingCount > 0 ? (
-          <Button variant="outline">
-            <SendIcon data-icon="inline-start" />
-            SMS reminder to {owingCount} tenants
-          </Button>
+          <SendRemindersSheet
+            {...reminderPreview()}
+            label={`SMS reminder to ${owingCount} ${owingCount === 1 ? "tenant" : "tenants"}`}
+          />
         ) : null}
       </div>
       {rows.length > 0 ? (
@@ -128,14 +132,12 @@ export default function PaymentsPage(props: PageProps<"/payments">) {
           <PageHeaderDescription>{formatMonth(SAMPLE_MONTH)}, longest overdue first</PageHeaderDescription>
         </div>
         <PageHeaderActions>
-          <Button variant="outline">
+          {/* A plain link: the browser downloads the file, no JavaScript needed. */}
+          <a href="/payments/export" download className={buttonVariants({ variant: "outline" })}>
             <DownloadIcon data-icon="inline-start" />
             Export
-          </Button>
-          <Button>
-            <PlusIcon data-icon="inline-start" />
-            Record payment
-          </Button>
+          </a>
+          <RecordPaymentSheet tenants={paymentTenants()} today={TODAY} />
         </PageHeaderActions>
       </PageHeader>
 

@@ -11,7 +11,7 @@ export function Overview({ className, ...props }: OverviewProps) {
   return (
     <section
       className={cn(
-        "-mx-4 flex snap-x snap-mandatory overflow-x-auto border-y bg-card sm:mx-0 sm:rounded-xl sm:border",
+        "relative -mx-4 flex snap-x snap-mandatory overflow-x-auto border-y bg-card sm:mx-0 sm:rounded-xl sm:border",
         "md:grid md:grid-cols-3 md:overflow-hidden",
         className
       )}

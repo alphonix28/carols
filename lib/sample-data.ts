@@ -11,6 +11,8 @@ import type {
   TenantAccount,
   VacantUnit,
 } from "@/lib/types"
+import type { PaymentMethod } from "@/lib/sample-analytics"
+import type { RepairVisitTime } from "@/lib/validations/tenant"
 
 export const SAMPLE_MONTH = "2026-11-01"
 
@@ -20,7 +22,7 @@ export const rentRoll: RentRollRow[] = [
   { unitCode: "KIL-A103", propertyName: "Kilimani Court", tenantName: null, phone: null, due: 0, paid: 0, status: "vacant", daysLate: 0, lastPaymentAt: null },
   { unitCode: "KIL-A201", propertyName: "Kilimani Court", tenantName: "Grace Njeri", phone: "0733112233", due: 27000, paid: 27000, status: "paid", daysLate: 0, lastPaymentAt: "2026-11-04" },
   { unitCode: "KIL-A202", propertyName: "Kilimani Court", tenantName: "Kevin Otieno", phone: "0798765432", due: 27000, paid: 0, status: "overdue", daysLate: 51, lastPaymentAt: "2026-10-02" },
-  { unitCode: "KIL-A203", propertyName: "Kilimani Court", tenantName: "Faith Chebet", phone: "0711998877", due: 27000, paid: 27000, status: "paid", daysLate: 0, lastPaymentAt: "2026-10-30" },
+  { unitCode: "KIL-A203", propertyName: "Kilimani Court", tenantName: "Faith Chebet", phone: "0711998877", due: 27000, paid: 27000, status: "paid", daysLate: 0, lastPaymentAt: "2026-11-01" },
   { unitCode: "RUA-01", propertyName: "Ruaka Heights", tenantName: "Brian Mutua", phone: "0745667788", due: 18500, paid: 0, status: "unpaid", daysLate: 16, lastPaymentAt: "2026-10-05" },
   { unitCode: "RUA-02", propertyName: "Ruaka Heights", tenantName: "Amina Hassan", phone: "0702334455", due: 18500, paid: 18500, status: "paid", daysLate: 0, lastPaymentAt: "2026-11-02" },
   { unitCode: "RUA-03", propertyName: "Ruaka Heights", tenantName: "Peter Mwangi", phone: "0721556677", due: 18500, paid: 9000, status: "partial", daysLate: 16, lastPaymentAt: "2026-11-06" },
@@ -48,6 +50,7 @@ export const maintenanceRequests: MaintenanceRequest[] = [
     id: "m1", unitCode: "KIL-A201", title: "Kitchen sink leaking under the cabinet", category: "plumbing",
     priority: "high", status: "new", reportedAt: "2026-11-20", reportedBy: { name: "Grace Njeri", role: "tenant" },
     fixer: null, scheduledFor: null, completedAt: null, cost: null,
+    description: "Water drips from the pipe under the sink whenever the tap is on. I have put a basin under it but the cabinet floor is getting soft.",
   },
   {
     id: "m2", unitCode: "RUA-03", title: "Bedroom socket not working", category: "electrical",
@@ -58,11 +61,13 @@ export const maintenanceRequests: MaintenanceRequest[] = [
     id: "m3", unitCode: "KIL-A102", title: "Water tank empty since morning", category: "water",
     priority: "emergency", status: "in_progress", reportedAt: "2026-11-21", reportedBy: { name: "Juma Said", role: "caretaker" },
     fixer: fixers.bowser, scheduledFor: "2026-11-21", completedAt: null, cost: null,
+    description: "Tank on the roof was empty at 6am. County supply has been off since Thursday. Ground and first floor have no water.",
   },
   {
     id: "m4", unitCode: "RUA-01", title: "Front door lock jams from outside", category: "doors_locks",
     priority: "normal", status: "new", reportedAt: "2026-11-15", reportedBy: { name: "Brian Mutua", role: "tenant" },
     fixer: null, scheduledFor: null, completedAt: null, cost: null,
+    description: "The key turns from inside but from outside it sticks halfway. I have to call someone to open for me.",
   },
   {
     id: "m5", unitCode: "NKR-1", title: "Shower heater not heating", category: "electrical",
@@ -215,7 +220,68 @@ export const tenantAccount: TenantAccount = {
   lastPayment: { amount: 10000, paidAt: "2026-11-03", reference: "SKL3XYZ123" },
 }
 
-export const tenantRequests: MaintenanceRequest[] = [maintenanceRequests[2]]
+/** The number M-Pesa prompts go to unless the tenant types another one. */
+export const tenantPhone = "0722456789"
+
+/** One rent payment as the tenant sees it: what M-Pesa or the bank sent back. */
+export type TenantPayment = {
+  id: string
+  /** Whole shillings. */
+  amount: number
+  /** ISO date and time, Africa/Nairobi. */
+  paidAt: string
+  method: PaymentMethod
+  /** M-Pesa confirmation code or bank reference. */
+  reference: string
+  /** The phone that paid, for M-Pesa payments. */
+  phone: string | null
+  /** The month the payment counts towards, first day of the month. */
+  forMonth: string
+  /** What was still owed after this payment, whole shillings. */
+  balanceAfter: number
+}
+
+// Newest first. Kept in memory until Prisma, so a simulated M-Pesa payment shows up here.
+export const tenantPayments: TenantPayment[] = [
+  { id: "skl3xyz123", amount: 10000, paidAt: "2026-11-03T19:42:00+03:00", method: "paybill", reference: "SKL3XYZ123", phone: tenantPhone, forMonth: "2026-11-01", balanceAfter: 15000 },
+  { id: "sj4bq7kd2m", amount: 25000, paidAt: "2026-10-04T08:15:00+03:00", method: "paybill", reference: "SJ4BQ7KD2M", phone: tenantPhone, forMonth: "2026-10-01", balanceAfter: 0 },
+  { id: "si2nw8vp5r", amount: 25000, paidAt: "2026-09-02T12:03:00+03:00", method: "mpesa_prompt", reference: "SI2NW8VP5R", phone: tenantPhone, forMonth: "2026-09-01", balanceAfter: 0 },
+  { id: "sh1ka3tq9x", amount: 25000, paidAt: "2026-08-01T07:58:00+03:00", method: "mpesa_prompt", reference: "SH1KA3TQ9X", phone: tenantPhone, forMonth: "2026-08-01", balanceAfter: 0 },
+]
+
+export function findTenantPayment(id: string): TenantPayment | undefined {
+  return tenantPayments.find((payment) => payment.id === id.toLowerCase())
+}
+
+/** A repair as the tenant reported it, with the details only they give. */
+export type TenantRepair = MaintenanceRequest & {
+  description: string
+  bestTime: RepairVisitTime
+  /** File name of the photo, when they added one. */
+  photoName: string | null
+}
+
+// Newest first. Kept in memory until Prisma, so a new report shows up at once.
+export const tenantRepairs: TenantRepair[] = [
+  {
+    ...maintenanceRequests[2],
+    description: "No water from any tap since 6am. The caretaker says the tank on the roof is empty.",
+    bestTime: "anytime",
+    photoName: null,
+  },
+  {
+    id: "m10", unitCode: "KIL-A102", title: "Bathroom light keeps going off", category: "electrical",
+    priority: "normal", status: "completed", reportedAt: "2026-09-14", reportedBy: { name: "Mohamed Ali", role: "tenant" },
+    fixer: { name: "Otieno Electricals", trade: "Electrician", phone: "0711223344" }, scheduledFor: "2026-09-16", completedAt: "2026-09-16", cost: 1200,
+    description: "The bathroom bulb flickers and goes off after a few minutes. Changed the bulb, same problem.",
+    bestTime: "evening",
+    photoName: null,
+  },
+]
+
+export function findTenantRepair(id: string): TenantRepair | undefined {
+  return tenantRepairs.find((repair) => repair.id === id)
+}
 
 export const tenantNotices: Notice[] = [
   {
@@ -223,5 +289,17 @@ export const tenantNotices: Notice[] = [
     title: "Water shut off on Saturday 29 November",
     body: "Nairobi Water will work on the main line from 8am to 2pm. Please store water on Friday evening.",
     postedAt: "2026-11-18",
+  },
+  {
+    id: "n2",
+    title: "December rent is due on Monday 1 December",
+    body: "Pay by Paybill 522533 with your unit code as the account number, or pay with M-Pesa from this app.",
+    postedAt: "2026-11-10",
+  },
+  {
+    id: "n3",
+    title: "Gate closes at 11pm from 1 November",
+    body: "The night guard will open for residents after 11pm. Visitors after that time must be met at the gate.",
+    postedAt: "2026-10-28",
   },
 ]

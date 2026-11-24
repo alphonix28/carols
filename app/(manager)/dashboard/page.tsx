@@ -1,8 +1,6 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
-import { PlusIcon, SendIcon } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PageContainer } from "@/components/layout/page-container"
 import {
@@ -21,9 +19,12 @@ import { CollectionTrend } from "@/components/dashboard/collection-trend"
 import { KpiStrip } from "@/components/dashboard/kpi-strip"
 import { OwingList } from "@/components/dashboard/owing-list"
 import { PaymentMethods } from "@/components/dashboard/payment-methods"
+import { SendRemindersSheet } from "@/components/dashboard/send-reminders-sheet"
 import { PropertyPerformance } from "@/components/dashboard/property-performance"
+import { RecordPaymentSheet } from "@/components/payments/record-payment-sheet"
 import { ALL_PROPERTIES, getDashboardData, parseScope, scopeOptions } from "@/lib/analytics"
 import { formatDate } from "@/lib/format"
+import { paymentTenants, reminderPreview } from "@/lib/reminders"
 import { TODAY } from "@/lib/sample-analytics"
 
 export const metadata: Metadata = { title: "Dashboard" }
@@ -104,14 +105,8 @@ export default function DashboardPage(props: PageProps<"/dashboard">) {
           </PageHeaderDescription>
         </div>
         <PageHeaderActions>
-          <Button variant="outline">
-            <SendIcon data-icon="inline-start" />
-            Send reminders
-          </Button>
-          <Button>
-            <PlusIcon data-icon="inline-start" />
-            Record payment
-          </Button>
+          <SendRemindersSheet {...reminderPreview()} />
+          <RecordPaymentSheet tenants={paymentTenants()} today={TODAY} />
         </PageHeaderActions>
       </PageHeader>
 

@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import localFont from "next/font/local";
+import { ServiceWorkerRegistration } from "@/components/layout/service-worker-registration";
+import { ThemeScript } from "@/components/layout/theme-script";
+import { Toaster } from "@/components/ui/toast";
+import { brandColors } from "@/lib/brand";
 import "./globals.css";
 
 // Satoshi is self-hosted from Fontshare (free licence in app/fonts). One
@@ -27,10 +31,12 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: { default: "Carols", template: "%s | Carols" },
   description: "Rent, tenants and repairs for Kenyan landlords.",
+  applicationName: "Carols",
+  appleWebApp: { capable: true, title: "Carols", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1e3b2f",
+  themeColor: brandColors.forest,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -38,8 +44,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en-KE"
       className={`${satoshi.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      // ThemeScript adds the dark class before React hydrates.
+      suppressHydrationWarning
     >
-      <body className="min-h-full">{children}</body>
+      <head>
+        <ThemeScript />
+      </head>
+      <body className="min-h-full">
+        <Toaster>{children}</Toaster>
+        <ServiceWorkerRegistration />
+      </body>
     </html>
   );
 }

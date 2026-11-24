@@ -34,10 +34,11 @@ import {
 import { cn } from "@/lib/utils"
 
 const brand = [
-  { hex: "#1E3B2F", name: "Forest", role: "Primary · buttons, active nav, headings", text: "#F5F0E6" },
-  { hex: "#7F8C6A", name: "Sage", role: "Icons, borders, focus rings (not body text)", text: "#1E3B2F" },
-  { hex: "#C8B48A", name: "Sand", role: "Accent fills, sidebar highlight, dark-mode primary", text: "#1E3B2F" },
-  { hex: "#F5F0E6", name: "Cream", role: "Page background", text: "#1E3B2F" },
+  { hex: "#1E3B2F", name: "Forest", role: "Primary buttons, sidebar, headings", text: "#F7F6F2" },
+  { hex: "#141210", name: "Ink", role: "App icon ground, from the logo", text: "#F1E6CC" },
+  { hex: "#C9A96E", name: "Gold", role: "Sidebar highlight, focus rings, dark-mode primary", text: "#141210" },
+  { hex: "#8A6A2C", name: "Deep gold", role: "Gold as text on light surfaces", text: "#FFFFFF" },
+  { hex: "#F7F6F2", name: "Paper", role: "Page background", text: "#141210" },
 ]
 
 const tokens = [
@@ -233,7 +234,7 @@ function SampleScreen({ dark = false }: { dark?: boolean }) {
             <Badge>Default</Badge>
             <Badge variant="secondary">Vacant</Badge>
             <Badge variant="outline">2 BR</Badge>
-            <Badge className="bg-sand text-forest">Featured</Badge>
+            <Badge className="bg-gold text-forest">Featured</Badge>
           </div>
         </div>
       </div>
@@ -249,11 +250,11 @@ export default function PalettePage() {
           Palette
         </h1>
         <p className="mt-1 text-muted-foreground">
-          Forest, sage, sand and cream mapped onto the shadcn theme tokens.
+          Forest primary with ink and gold from the LC monogram, mapped onto the shadcn theme tokens.
         </p>
       </header>
 
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 md:grid-cols-5">
         {brand.map((c) => (
           <div key={c.hex} className="overflow-hidden rounded-xl border">
             <div

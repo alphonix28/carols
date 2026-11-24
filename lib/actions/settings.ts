@@ -14,7 +14,7 @@ import {
 
 export type SettingsFormState =
   | { status: "idle" }
-  | { status: "saved"; message: string }
+  | { status: "saved"; title: string; message?: string }
   | { status: "error"; message: string; errors: FieldErrors }
 
 const fixFields = (errors: FieldErrors): SettingsFormState => ({
@@ -38,7 +38,7 @@ export async function saveOrganisation(_previous: SettingsFormState, formData: F
     address: text(formData, "address"),
   })
   if (!parsed.success) return fixFields(collectErrors(parsed.error.issues))
-  return { status: "saved", message: `Saved. Receipts now show ${parsed.data.name}.` }
+  return { status: "saved", title: "Organisation details saved", message: `Receipts now show ${parsed.data.name}.` }
 }
 
 export async function saveBilling(_previous: SettingsFormState, formData: FormData): Promise<SettingsFormState> {
@@ -57,7 +57,7 @@ export async function saveBilling(_previous: SettingsFormState, formData: FormDa
   })
   if (!parsed.success) return fixFields(collectErrors(parsed.error.issues))
   // Rules apply from the next invoice so nobody's current bill changes under them.
-  return { status: "saved", message: "Saved. The new rules apply from the next invoice." }
+  return { status: "saved", title: "Billing rules saved", message: "The new rules apply from the next invoice." }
 }
 
 export async function savePayments(_previous: SettingsFormState, formData: FormData): Promise<SettingsFormState> {
@@ -71,10 +71,13 @@ export async function savePayments(_previous: SettingsFormState, formData: FormD
     feeBearer: text(formData, "feeBearer"),
   })
   if (!parsed.success) return fixFields(collectErrors(parsed.error.issues))
-  const newAccount = parsed.data.bankAccountNumber
-    ? ` Payouts go to the account ending ${parsed.data.bankAccountNumber.slice(-4)} from the next settlement.`
-    : ""
-  return { status: "saved", message: `Saved.${newAccount}` }
+  return {
+    status: "saved",
+    title: "Payment details saved",
+    message: parsed.data.bankAccountNumber
+      ? `Payouts go to the account ending ${parsed.data.bankAccountNumber.slice(-4)} from the next settlement.`
+      : undefined,
+  }
 }
 
 export async function saveReminders(_previous: SettingsFormState, formData: FormData): Promise<SettingsFormState> {
@@ -88,10 +91,11 @@ export async function saveReminders(_previous: SettingsFormState, formData: Form
   const count = parsed.data.moments.length
   return {
     status: "saved",
+    title: "Reminders saved",
     message:
       count === 0
-        ? "Saved. Automatic reminders are off."
-        : `Saved. Tenants who owe get up to ${count} ${count === 1 ? "reminder" : "reminders"} a month.`,
+        ? "Automatic reminders are off."
+        : `Tenants who owe get up to ${count} ${count === 1 ? "reminder" : "reminders"} a month.`,
   }
 }
 
@@ -107,6 +111,7 @@ export async function inviteStaff(_previous: SettingsFormState, formData: FormDa
   // The invite SMS comes with Africa's Talking.
   return {
     status: "saved",
+    title: `${firstName} invited`,
     message: `${firstName} is invited as ${staffRoleLabels[parsed.data.role].toLowerCase()}. An SMS with a sign-in link goes to ${formatPhone(parsed.data.phone)}.`,
   }
 }

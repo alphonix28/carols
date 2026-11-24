@@ -1,23 +1,17 @@
-import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { MoneyAmount } from "@/components/shared/money-amount"
-import { MpesaLogo } from "@/components/shared/mpesa-logo"
-import { formatDate, formatKES } from "@/lib/format"
+import { MpesaCode } from "@/components/tenant/mpesa-code"
+import { MpesaPayment } from "@/components/tenant/mpesa-payment"
+import { formatDate, formatKES, formatPhone } from "@/lib/format"
 import type { TenantAccount } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 export type BalanceCardProps = React.ComponentProps<typeof Card> & {
   account: TenantAccount
+  phone: string
 }
 
-export function BalanceCard({ account, className, ...props }: BalanceCardProps) {
+export function BalanceCard({ account, phone, className, ...props }: BalanceCardProps) {
   const owes = account.balance > 0
   return (
     <Card className={cn(className)} {...props}>
@@ -35,21 +29,23 @@ export function BalanceCard({ account, className, ...props }: BalanceCardProps) 
             : `Nothing to pay. Next rent of ${formatKES(account.monthlyRent)} is due on the 1st.`}
         </CardDescription>
       </CardHeader>
-      {owes ? (
-        <CardContent>
-          <Button size="lg" className="h-12 w-full text-base">
-            Pay {formatKES(account.balance)} with M-Pesa
-          </Button>
-          <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-            <MpesaLogo size="sm" alt="" />
-            You will get an M-Pesa prompt on your phone. Enter your PIN to pay.
-          </p>
-        </CardContent>
-      ) : null}
+      {/* Always mounted, even at a zero balance, so the receipt step survives the
+          page refreshing behind it once the payment lands. */}
+      <CardContent className="empty:hidden">
+        <MpesaPayment
+          amountDue={account.balance}
+          defaultPhone={formatPhone(phone)}
+          paybill={account.paybill}
+          accountNumber={account.accountNumber}
+          payee={account.propertyName}
+        />
+      </CardContent>
       {account.lastPayment ? (
         <CardFooter className="text-sm text-muted-foreground">
-          Last paid {formatKES(account.lastPayment.amount)} on {formatDate(account.lastPayment.paidAt)},
-          code {account.lastPayment.reference}
+          <p>
+            Last paid <MoneyAmount amount={account.lastPayment.amount} /> on {formatDate(account.lastPayment.paidAt)},
+            code <MpesaCode code={account.lastPayment.reference} className="font-normal" />
+          </p>
         </CardFooter>
       ) : null}
     </Card>

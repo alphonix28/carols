@@ -1,5 +1,3 @@
-import { CheckCircle2Icon } from "lucide-react"
-
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -13,6 +11,8 @@ export type SettingsFormFooterProps = React.ComponentProps<"div"> & {
   pendingLabel: string
 }
 
+// Success shows as a toast from useSettingsForm. The error stays here, next to the button,
+// so it is still on screen after the toast closes.
 export function SettingsFormFooter({ state, isPending, label, pendingLabel, className, ...props }: SettingsFormFooterProps) {
   return (
     <div className={cn("flex flex-col gap-3 border-t pt-5 md:pl-64", className)} {...props}>
@@ -21,12 +21,6 @@ export function SettingsFormFooter({ state, isPending, label, pendingLabel, clas
           <Alert variant="destructive">
             <AlertDescription>{state.message}</AlertDescription>
           </Alert>
-        ) : null}
-        {state.status === "saved" && !isPending ? (
-          <p className="flex items-start gap-2 text-sm text-success">
-            <CheckCircle2Icon aria-hidden className="mt-0.5 size-4 shrink-0" />
-            {state.message}
-          </p>
         ) : null}
       </div>
       <Button type="submit" size="lg" className="h-11 w-full sm:w-fit" disabled={isPending}>

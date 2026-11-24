@@ -1,9 +1,13 @@
+import Link from "next/link"
+import { ChevronRightIcon } from "lucide-react"
+
 import { DetailCard } from "@/components/shared/detail-card"
 import { MoneyAmount } from "@/components/shared/money-amount"
 import { ShowMore } from "@/components/shared/show-more"
 import { PaymentMethodMark } from "@/components/payments/payment-method-mark"
 import { methodLabels } from "@/lib/analytics"
 import { formatDate } from "@/lib/format"
+import { receiptHref } from "@/lib/receipts"
 import type { LedgerPayment } from "@/lib/sample-analytics"
 import { cn } from "@/lib/utils"
 
@@ -17,16 +21,19 @@ function PaymentRows({ payments, className }: { payments: LedgerPayment[]; class
   return (
     <ul className={cn("divide-y", className)}>
       {payments.map((payment) => (
-        <li
-          key={`${payment.paidOn}-${payment.amount}-${payment.method}`}
-          className="flex items-center gap-3 py-2"
-        >
-          <PaymentMethodMark method={payment.method} />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <span>{formatDate(payment.paidOn, "long")}</span>
-            <span className="text-xs text-muted-foreground">{methodLabels[payment.method]}</span>
-          </div>
-          <MoneyAmount amount={payment.amount} className="font-medium" />
+        <li key={`${payment.paidOn}-${payment.amount}-${payment.method}`}>
+          <Link
+            href={receiptHref(payment)}
+            className="-mx-2 flex items-center gap-3 rounded-md px-2 py-2 outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <PaymentMethodMark method={payment.method} />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <span>{formatDate(payment.paidOn, "long")}</span>
+              <span className="text-xs text-muted-foreground">{methodLabels[payment.method]}</span>
+            </div>
+            <MoneyAmount amount={payment.amount} className="font-medium" />
+            <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          </Link>
         </li>
       ))}
     </ul>

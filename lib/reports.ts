@@ -162,7 +162,7 @@ function csvCell(value: string | number): string {
   return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
 }
 
-function toCsv(rows: (string | number)[][]): string {
+export function toCsv(rows: (string | number)[][]): string {
   return rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n"
 }
 

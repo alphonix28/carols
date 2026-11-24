@@ -9,6 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
+import { toast } from "@/components/ui/toast"
 import { CheckboxField } from "@/components/shared/checkbox-field"
 import { ChoiceField } from "@/components/shared/choice-field"
 import { FieldLabelText } from "@/components/shared/field-label-text"
@@ -36,7 +37,24 @@ const submitLabels: Record<Decision, string> = {
 }
 
 export function DecisionPanel({ applicationId, firstName, checksDone, className, ...props }: DecisionPanelProps) {
-  const [state, formAction, isPending] = useActionState(decideApplication, initialState)
+  // Toast from the action itself rather than an effect, so it fires once per submit.
+  const [state, formAction, isPending] = useActionState(
+    async (previous: DecideApplicationState, formData: FormData) => {
+      const result = await decideApplication(previous, formData)
+      if (result.status === "saved") {
+        const titles: Record<Decision, string> = {
+          keep: "Checks saved",
+          approve: `${firstName} approved`,
+          decline: `${firstName} declined`,
+        }
+        toast.add({ title: titles[result.decision], description: result.message, type: "success" })
+      } else if (result.status === "error") {
+        toast.add({ title: "Not saved", description: result.message, type: "error" })
+      }
+      return result
+    },
+    initialState
+  )
   const [checks, setChecks] = useState<ScreeningCheckId[]>(checksDone)
   const [decision, setDecision] = useState<Decision>("keep")
   const [reason, setReason] = useState("")
@@ -156,11 +174,6 @@ export function DecisionPanel({ applicationId, firstName, checksDone, className,
             <AlertTitle>Not saved</AlertTitle>
             <AlertDescription>{state.message}</AlertDescription>
           </Alert>
-        ) : null}
-        {state.status === "saved" ? (
-          <p role="status" className="text-sm text-success">
-            {state.message}
-          </p>
         ) : null}
 
         <Button

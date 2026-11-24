@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { PhoneIcon } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
@@ -12,6 +13,7 @@ import {
 import { MoneyAmount } from "@/components/shared/money-amount"
 import { RentStatusBadge } from "@/components/payments/rent-status-badge"
 import { formatDate, phoneHref } from "@/lib/format"
+import { receiptHref } from "@/lib/receipts"
 import type { RentRollRow } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -21,6 +23,19 @@ export type RentRollProps = React.ComponentProps<"div"> & {
 
 function balanceOf(row: RentRollRow) {
   return row.due - row.paid
+}
+
+function LastPaymentLink({ row, children, className }: { row: RentRollRow; children: React.ReactNode; className?: string }) {
+  if (!row.lastPaymentAt) return null
+  return (
+    <Link
+      href={receiptHref({ unitCode: row.unitCode, paidOn: row.lastPaymentAt })}
+      className={cn("rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50", className)}
+    >
+      {children}
+      <span className="sr-only">, receipt for {row.unitCode}</span>
+    </Link>
+  )
 }
 
 // Table on wide screens; a two-line list on phones so nobody scrolls sideways.
@@ -66,7 +81,7 @@ export function RentRoll({ rows, className, ...props }: RentRollProps) {
                   <RentStatusBadge status={row.status} daysLate={row.daysLate} />
                 </TableCell>
                 <TableCell className="text-muted-foreground">
-                  {row.lastPaymentAt ? formatDate(row.lastPaymentAt) : null}
+                  {row.lastPaymentAt ? <LastPaymentLink row={row}>{formatDate(row.lastPaymentAt)}</LastPaymentLink> : null}
                 </TableCell>
                 <TableCell className="pr-4 text-right">
                   {row.phone && balance > 0 ? (
@@ -98,7 +113,14 @@ export function RentRoll({ rows, className, ...props }: RentRollProps) {
                     {row.tenantName ?? "No tenant"}
                   </span>
                 </p>
-                <RentStatusBadge status={row.status} daysLate={row.daysLate} />
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <RentStatusBadge status={row.status} daysLate={row.daysLate} />
+                  {row.lastPaymentAt ? (
+                    <LastPaymentLink row={row} className="-my-1 py-1 text-xs text-muted-foreground">
+                      Last paid {formatDate(row.lastPaymentAt)}
+                    </LastPaymentLink>
+                  ) : null}
+                </div>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1 text-sm">
                 {row.due ? (

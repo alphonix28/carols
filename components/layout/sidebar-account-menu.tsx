@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { ChevronsUpDownIcon, FileTextIcon, SettingsIcon, SmartphoneIcon } from "lucide-react"
+import { ChevronsUpDownIcon, FileTextIcon, LogOutIcon, SettingsIcon, SmartphoneIcon } from "lucide-react"
 
 import {
   DropdownMenu,
@@ -13,11 +13,17 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
+import { ThemeMenuGroup } from "@/components/shared/theme-menu-group"
+import type { VacantUnit } from "@/lib/types"
 import { cn } from "@/lib/utils"
+
+export type ApplyFormLink = Pick<VacantUnit, "unitCode" | "propertyName">
 
 export type SidebarAccountMenuProps = React.ComponentProps<typeof SidebarMenu> & {
   organizationName: string
   role: string
+  /** Vacant units, each with a public application form to preview. */
+  applyUnits?: ApplyFormLink[]
 }
 
 function initials(name: string): string {
@@ -29,7 +35,13 @@ function initials(name: string): string {
     .join("")
 }
 
-export function SidebarAccountMenu({ organizationName, role, className, ...props }: SidebarAccountMenuProps) {
+export function SidebarAccountMenu({
+  organizationName,
+  role,
+  applyUnits = [],
+  className,
+  ...props
+}: SidebarAccountMenuProps) {
   const { isMobile, setOpenMobile } = useSidebar()
   const close = () => setOpenMobile(false)
 
@@ -64,15 +76,26 @@ export function SidebarAccountMenu({ organizationName, role, className, ...props
                 <SmartphoneIcon aria-hidden />
                 Tenant view
               </DropdownMenuItem>
-              <DropdownMenuItem render={<Link href="/apply/KIL-A103" onClick={close} />}>
-                <FileTextIcon aria-hidden />
-                Application form for KIL-A103
-              </DropdownMenuItem>
+              {applyUnits.map((unit) => (
+                <DropdownMenuItem key={unit.unitCode} render={<Link href={`/apply/${unit.unitCode}`} onClick={close} />}>
+                  <FileTextIcon aria-hidden />
+                  <span className="flex min-w-0 flex-col">
+                    <span>Application form, {unit.unitCode}</span>
+                    <span className="truncate text-xs text-muted-foreground">{unit.propertyName}</span>
+                  </span>
+                </DropdownMenuItem>
+              ))}
             </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <ThemeMenuGroup />
             <DropdownMenuSeparator />
             <DropdownMenuItem render={<Link href="/settings" onClick={close} />}>
               <SettingsIcon aria-hidden />
               Organisation settings
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/" onClick={close} />}>
+              <LogOutIcon aria-hidden />
+              Sign out
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

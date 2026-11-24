@@ -1,20 +1,22 @@
+import Link from "next/link"
 import { PlusIcon } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { MaintenanceStatusBadge } from "@/components/maintenance/maintenance-status-badge"
-import { formatDate } from "@/lib/format"
+import { RepairList } from "@/components/tenant/repair-list"
 import type { MaintenanceRequest } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 export type RepairsCardProps = React.ComponentProps<typeof Card> & {
+  /** Open repairs only. */
   requests: MaintenanceRequest[]
 }
 
@@ -22,33 +24,28 @@ export function RepairsCard({ requests, className, ...props }: RepairsCardProps)
   return (
     <Card className={cn(className)} {...props}>
       <CardHeader>
-        <CardTitle>Repairs</CardTitle>
+        <CardTitle>
+          <h2>Repairs</h2>
+        </CardTitle>
         <CardDescription>
-          {requests.length === 0 ? "Nothing reported" : `${requests.length} open`}
+          {requests.length === 0 ? "Nothing waiting to be fixed" : `${requests.length} waiting to be fixed`}
         </CardDescription>
+        <CardAction>
+          <Link href="/tenant/repairs" className={cn(buttonVariants({ variant: "link" }), "h-10 px-0")}>
+            All repairs
+          </Link>
+        </CardAction>
       </CardHeader>
       {requests.length > 0 ? (
         <CardContent className="px-0">
-          <ul className="divide-y">
-            {requests.map((request) => (
-              <li key={request.id} className="flex flex-col gap-1.5 px-4 py-2.5">
-                <p className="text-sm">{request.title}</p>
-                <div className="flex items-center gap-2">
-                  <MaintenanceStatusBadge status={request.status} priority={request.priority} />
-                  <span className="text-xs text-muted-foreground">
-                    Reported {formatDate(request.reportedAt)}
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <RepairList repairs={requests} />
         </CardContent>
       ) : null}
       <CardFooter>
-        <Button variant="outline" className="h-10 w-full">
+        <Link href="/tenant/repairs/new" className={cn(buttonVariants({ variant: "outline" }), "h-10 w-full")}>
           <PlusIcon data-icon="inline-start" />
           Report a repair
-        </Button>
+        </Link>
       </CardFooter>
     </Card>
   )

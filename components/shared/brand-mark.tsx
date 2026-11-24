@@ -3,8 +3,9 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
-// "House with garden" from Microsoft Fluent Emoji (MIT, licence beside the file).
-import avatar from "@/public/logos/carols-avatar.png"
+// The LC monogram cut out of the client's logo. Gold on transparent, so it only
+// reads on the dark sidebar; light surfaces need the ink app icon instead.
+import monogram from "@/public/logos/carols-monogram.png"
 
 const brandMarkVariants = cva("shrink-0 object-contain", {
   variants: {
@@ -26,7 +27,7 @@ export function BrandMark({ size, className, ...props }: BrandMarkProps) {
   const pixels = sizePixels[size ?? "md"]
   return (
     <Image
-      src={avatar}
+      src={monogram}
       alt=""
       width={pixels}
       height={pixels}

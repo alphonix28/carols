@@ -4,6 +4,7 @@ import { useState } from "react"
 import { CheckIcon, CopyIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { toast } from "@/components/ui/toast"
 
 export type CopyButtonProps = Omit<React.ComponentProps<typeof Button>, "onClick" | "children"> & {
   value: string
@@ -20,6 +21,7 @@ export function CopyButton({ value, label, variant = "outline", size = "sm", ...
       setTimeout(() => setCopied(false), 2000)
     } catch {
       // Some older Android browsers block clipboard access; the number stays visible to type.
+      toast.add({ title: "Could not copy", description: "Type it in from the screen instead.", type: "error" })
     }
   }
 

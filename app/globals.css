@@ -28,9 +28,11 @@
   --color-series-2: var(--series-2);
   --color-series-3: var(--series-3);
   --color-series-4: var(--series-4);
-  /* Text printed inside a series fill: white, except near-black on the amber slot */
-  --color-on-series: #ffffff;
-  --color-on-series-2: #1a1a1a;
+  /* Text printed inside a series fill. Light mode: white, except near-black on
+     the amber slot. Dark mode lightens the fills, so white drops to about 3.3:1
+     and the text flips to near-black (5.6:1 or better). */
+  --color-on-series: var(--on-series);
+  --color-on-series-2: var(--on-series-2);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -54,11 +56,12 @@
   --color-warning-foreground: var(--warning-foreground);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
-  /* Raw brand palette (colorhunt 1E3B2F / 7F8C6A / C8B48A / F5F0E6) */
+  /* Raw brand palette: forest primary, with ink and gold from the LC monogram */
   --color-forest: #1e3b2f;
-  --color-sage: #7f8c6a;
-  --color-sand: #c8b48a;
-  --color-cream: #f5f0e6;
+  --color-ink: #141210;
+  --color-gold: #c9a96e;
+  --color-gold-deep: #8a6a2c;
+  --color-paper: #f7f6f2;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -69,107 +72,112 @@
 }
 
 :root {
-  /* Surfaces: cream page, slightly lighter cards so they lift off it */
-  --background: #f5f0e6;
-  --foreground: #1a2b22;
-  --card: #fbf8f2;
-  --card-foreground: #1a2b22;
-  --popover: #fffdf8;
-  --popover-foreground: #1a2b22;
+  /* Surfaces: warm white page, white cards so they lift off it */
+  --background: #f7f6f2;
+  --foreground: #1b1915;
+  --card: #ffffff;
+  --card-foreground: #1b1915;
+  --popover: #ffffff;
+  --popover-foreground: #1b1915;
 
-  /* Brand */
-  --primary: #1e3b2f; /* forest, 11:1 on cream */
-  --primary-foreground: #f5f0e6;
-  --secondary: #dfe3d4; /* light sage tint */
+  /* Brand: forest buttons and headings, logo gold for highlights.
+     Raw gold is 2:1 on white, so gold as text uses the deep shade (4.6:1). */
+  --primary: #1e3b2f; /* forest, 11:1 on the page */
+  --primary-foreground: #f7f6f2;
+  --secondary: #eeece6;
   --secondary-foreground: #1e3b2f;
-  --muted: #ece6d8;
-  --muted-foreground: #5c6a4d; /* darkened sage, 5:1 on cream (raw sage fails for text) */
-  --accent: #ebe2cb; /* light sand tint, hovers and selected rows */
+  --muted: #eeece6;
+  --muted-foreground: #68645b; /* 5.4:1 on the page */
+  --accent: #f3ecdc; /* gold wash, hovers and selected rows */
   --accent-foreground: #1e3b2f;
 
-  /* Status: earthy so they sit with the palette, all >=4.5:1 as text on cream */
+  /* Status: earthy so they sit with the palette, all >=4.5:1 as text on the page */
   --destructive: #a63f33; /* brick */
   --success: #357049;
-  --success-foreground: #f5f0e6;
+  --success-foreground: #f7f6f2;
   --warning: #8a5a14; /* ochre, text-safe */
-  --warning-foreground: #fbf8f2;
+  --warning-foreground: #ffffff;
   --info: #3f6278;
-  --info-foreground: #f5f0e6;
+  --info-foreground: #f7f6f2;
 
-  --border: #ddd5c3;
-  --input: #d3cab6;
-  --ring: #7f8c6a;
+  --border: #e3e0d8;
+  --input: #cfcabe;
+  --ring: #a8853f; /* gold, 3:1 against the page for focus */
 
   --chart-1: #1e3b2f;
-  --chart-2: #7f8c6a;
-  --chart-3: #c8b48a;
-  --chart-4: #c98a2e;
+  --chart-2: #a8853f;
+  --chart-3: #d9c49a;
+  --chart-4: #68645b;
   --chart-5: #3f6278;
   --series-1: #2f7d4f;
   --series-2: #d6951f;
   --series-3: #3f72b0;
   --series-4: #c4553a;
+  --on-series: #ffffff;
+  --on-series-2: #1a1a1a;
   --radius: 0.625rem;
 
-  /* Sidebar: forest panel with sand highlights */
+  /* Sidebar: forest panel with the logo's gold for highlights (5.4:1) */
   --sidebar: #1e3b2f;
-  --sidebar-foreground: #f5f0e6;
-  --sidebar-primary: #c8b48a;
+  --sidebar-foreground: #f7f6f2;
+  --sidebar-primary: #c9a96e;
   --sidebar-primary-foreground: #1e3b2f;
   --sidebar-accent: #2a4d3e;
-  --sidebar-accent-foreground: #f5f0e6;
+  --sidebar-accent-foreground: #f7f6f2;
   --sidebar-border: #2f5242;
-  --sidebar-ring: #c8b48a;
+  --sidebar-ring: #c9a96e;
 }
 
 .dark {
-  --background: #121f19;
-  --foreground: #ede7da;
-  --card: #182821;
-  --card-foreground: #ede7da;
-  --popover: #1b2c24;
-  --popover-foreground: #ede7da;
+  --background: #121110;
+  --foreground: #ece8df;
+  --card: #1b1a17;
+  --card-foreground: #ece8df;
+  --popover: #1e1d1a;
+  --popover-foreground: #ece8df;
 
-  /* In dark mode sand takes over as primary; forest becomes the canvas */
-  --primary: #c8b48a;
+  /* In dark mode gold takes over as primary, 8:1 on the page */
+  --primary: #c9a96e;
   --primary-foreground: #1e3b2f;
-  --secondary: #24382e;
-  --secondary-foreground: #ede7da;
-  --muted: #1f3128;
-  --muted-foreground: #a3ad91;
-  --accent: #2a4136;
-  --accent-foreground: #ede7da;
+  --secondary: #24231f;
+  --secondary-foreground: #ece8df;
+  --muted: #201f1c;
+  --muted-foreground: #a29d92;
+  --accent: #2a2720;
+  --accent-foreground: #ece8df;
 
   --destructive: #e07a6c;
   --success: #7dbf94;
-  --success-foreground: #121f19;
+  --success-foreground: #121110;
   --warning: #e0ae5c;
-  --warning-foreground: #121f19;
+  --warning-foreground: #121110;
   --info: #8db0c9;
-  --info-foreground: #121f19;
+  --info-foreground: #121110;
 
-  --border: rgb(237 231 218 / 10%);
-  --input: rgb(237 231 218 / 15%);
-  --ring: #a3ad91;
+  --border: rgb(236 232 223 / 10%);
+  --input: rgb(236 232 223 / 15%);
+  --ring: #c9a96e;
 
-  --chart-1: #c8b48a;
-  --chart-2: #a3ad91;
-  --chart-3: #6fa085;
-  --chart-4: #e0ae5c;
+  --chart-1: #c9a96e;
+  --chart-2: #ece8df;
+  --chart-3: #8a6a2c;
+  --chart-4: #a29d92;
   --chart-5: #8db0c9;
   --series-1: #4f9e6c;
   --series-2: #bf8626;
   --series-3: #5f8fcb;
   --series-4: #d66f53;
+  --on-series: #121110;
+  --on-series-2: #121110;
 
   --sidebar: #0e1813;
-  --sidebar-foreground: #ede7da;
-  --sidebar-primary: #c8b48a;
+  --sidebar-foreground: #ece8df;
+  --sidebar-primary: #c9a96e;
   --sidebar-primary-foreground: #1e3b2f;
   --sidebar-accent: #1f3128;
-  --sidebar-accent-foreground: #ede7da;
-  --sidebar-border: rgb(237 231 218 / 8%);
-  --sidebar-ring: #c8b48a;
+  --sidebar-accent-foreground: #f1e6cc;
+  --sidebar-border: rgb(236 232 223 / 8%);
+  --sidebar-ring: #c9a96e;
 }
 
 @layer base {

@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { PhoneIcon } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
@@ -39,12 +40,25 @@ function Badges({ request }: { request: MaintenanceListItem }) {
   )
 }
 
+// The title's hit area stretches over the whole row, so the row opens the request
+// while keyboard users still get one tab stop per repair.
+function RequestLink({ request }: { request: MaintenanceListItem }) {
+  return (
+    <Link
+      href={`/maintenance/${request.id}`}
+      className="font-medium break-words underline-offset-4 outline-none after:absolute after:inset-0 hover:underline focus-visible:after:ring-3 focus-visible:after:ring-ring/50 focus-visible:after:ring-inset"
+    >
+      {request.title}
+    </Link>
+  )
+}
+
 function CallFixer({ request }: { request: MaintenanceListItem }) {
   if (!request.fixer || !isOpenRequest(request)) return <span className="size-8 shrink-0" aria-hidden />
   return (
     <a
       href={phoneHref(request.fixer.phone)}
-      className={cn(buttonVariants({ variant: "ghost", size: "icon-sm" }), "shrink-0")}
+      className={cn(buttonVariants({ variant: "ghost", size: "icon-sm" }), "relative z-10 shrink-0")}
       aria-label={`Call ${request.fixer.name} about ${request.unitCode}`}
     >
       <PhoneIcon />
@@ -70,9 +84,11 @@ export function MaintenanceList({ requests, today, className, ...props }: Mainte
         </TableHeader>
         <TableBody>
           {requests.map((request) => (
-            <TableRow key={request.id}>
+            <TableRow key={request.id} className="relative">
               <TableCell className="max-w-sm pl-4 whitespace-normal">
-                <p className="font-medium break-words">{request.title}</p>
+                <p>
+                  <RequestLink request={request} />
+                </p>
                 <p className="text-xs text-muted-foreground">
                   {maintenanceCategoryLabels[request.category]}. {reportedText(request, today)}
                 </p>
@@ -97,9 +113,11 @@ export function MaintenanceList({ requests, today, className, ...props }: Mainte
 
       <ul className="divide-y lg:hidden">
         {requests.map((request) => (
-          <li key={request.id} className="flex items-start gap-2 py-3 pr-2 pl-4">
+          <li key={request.id} className="relative flex items-start gap-2 py-3 pr-2 pl-4 hover:bg-muted/50">
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-              <p className="font-medium break-words">{request.title}</p>
+              <p>
+                <RequestLink request={request} />
+              </p>
               <p className="text-sm text-muted-foreground">
                 {request.unitCode} {request.propertyName}, {maintenanceCategoryLabels[request.category].toLowerCase()}
               </p>

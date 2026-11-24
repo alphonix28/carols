@@ -55,6 +55,10 @@ export type MaintenanceRequest = {
   completedAt: string | null
   /** What the job cost, whole shillings. Set once it is fixed. */
   cost: number | null
+  /** What the tenant or caretaker wrote beyond the title. */
+  description?: string
+  /** A photo sent with the report, from the uploads store. */
+  photo?: { src: string; alt: string }
 }
 
 export type ApplicationStatus = "new" | "in_review" | "approved" | "declined"

@@ -1,3 +1,5 @@
+import Link from "next/link"
+
 import { DetailCard } from "@/components/shared/detail-card"
 import { ShowMore } from "@/components/shared/show-more"
 import { MaintenanceStatusBadge } from "@/components/maintenance/maintenance-status-badge"
@@ -15,7 +17,12 @@ function RepairRows({ requests }: { requests: MaintenanceRequest[] }) {
     <ul className="flex flex-col gap-3">
       {requests.map((request) => (
         <li key={request.id} className="flex flex-col gap-1">
-          <p className="break-words">{request.title}</p>
+          <Link
+            href={`/maintenance/${request.id}`}
+            className="break-words underline-offset-4 hover:underline focus-visible:underline"
+          >
+            {request.title}
+          </Link>
           <div className="flex flex-wrap items-center gap-2">
             <MaintenanceStatusBadge status={request.status} priority={request.priority} />
             <span className="text-xs text-muted-foreground">Reported {formatDate(request.reportedAt)}</span>

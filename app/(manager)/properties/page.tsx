@@ -1,8 +1,6 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
-import { PlusIcon } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PageContainer } from "@/components/layout/page-container"
 import {
@@ -12,6 +10,7 @@ import {
   PageHeaderTitle,
 } from "@/components/shared/page-header"
 import { ListPagination } from "@/components/shared/list-pagination"
+import { AddPropertySheet } from "@/components/properties/add-property-sheet"
 import { PropertyList, type PropertyUnitSummary } from "@/components/properties/property-list"
 import { UnitStatusLegend } from "@/components/properties/unit-status-legend"
 import { paginate, parsePage } from "@/lib/pagination"
@@ -55,10 +54,7 @@ export default function PropertiesPage(props: PageProps<"/properties">) {
           </PageHeaderDescription>
         </div>
         <PageHeaderActions>
-          <Button>
-            <PlusIcon data-icon="inline-start" />
-            Add property
-          </Button>
+          <AddPropertySheet />
         </PageHeaderActions>
       </PageHeader>
 

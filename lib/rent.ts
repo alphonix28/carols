@@ -57,3 +57,11 @@ export function filterRentRoll(rows: RentRollRow[], filter: RentFilter): RentRol
 export function countForFilter(rows: RentRollRow[], filter: RentFilter): number {
   return filterRentRoll(rows, filter).length
 }
+
+export const rentStatusLabels: Record<RentStatus, string> = {
+  paid: "Paid",
+  partial: "Partly paid",
+  unpaid: "Not paid",
+  overdue: "Overdue",
+  vacant: "Vacant",
+}

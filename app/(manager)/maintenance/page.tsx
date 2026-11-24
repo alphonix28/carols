@@ -1,8 +1,6 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
-import { PlusIcon } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PageContainer } from "@/components/layout/page-container"
 import {
@@ -17,6 +15,7 @@ import { ListPagination } from "@/components/shared/list-pagination"
 import { SampleDataNotice } from "@/components/shared/sample-data-notice"
 import { MoneyAmount } from "@/components/shared/money-amount"
 import { MaintenanceList } from "@/components/maintenance/maintenance-list"
+import { LogRepairSheet } from "@/components/maintenance/log-repair-sheet"
 import { MaintenanceOverview } from "@/components/maintenance/maintenance-overview"
 import { monthsEnding } from "@/lib/dates"
 import { monthName } from "@/lib/format"
@@ -25,6 +24,7 @@ import {
   countForMaintenanceFilter,
   countOpenByPriority,
   filterRequests,
+  maintenanceCategoryLabels,
   maintenanceFilters,
   parseMaintenanceFilter,
   spendByMonth,
@@ -36,6 +36,7 @@ import {
 import { paginate, parsePage } from "@/lib/pagination"
 import { TODAY } from "@/lib/sample-analytics"
 import { SAMPLE_MONTH, maintenanceRequests } from "@/lib/sample-data"
+import { findProperty, units } from "@/lib/units"
 
 export const metadata: Metadata = { title: "Maintenance" }
 
@@ -133,10 +134,13 @@ export default function MaintenancePage(props: PageProps<"/maintenance">) {
           </PageHeaderDescription>
         </div>
         <PageHeaderActions>
-          <Button>
-            <PlusIcon data-icon="inline-start" />
-            Log a repair
-          </Button>
+          <LogRepairSheet
+            units={units.map((unit) => ({
+              value: unit.unitCode,
+              label: `${unit.unitCode}, ${findProperty(unit.propertyId)?.name ?? ""}`,
+            }))}
+            categories={Object.entries(maintenanceCategoryLabels).map(([value, label]) => ({ value, label }))}
+          />
         </PageHeaderActions>
       </PageHeader>
 

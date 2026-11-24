@@ -1,4 +1,5 @@
 import { StatusBadge, type StatusTone } from "@/components/shared/status-badge"
+import { rentStatusLabels } from "@/lib/rent"
 import type { RentStatus } from "@/lib/types"
 
 const tones: Record<RentStatus, StatusTone> = {
@@ -7,14 +8,6 @@ const tones: Record<RentStatus, StatusTone> = {
   unpaid: "warning",
   overdue: "danger",
   vacant: "neutral",
-}
-
-const labels: Record<RentStatus, string> = {
-  paid: "Paid",
-  partial: "Partly paid",
-  unpaid: "Not paid",
-  overdue: "Overdue",
-  vacant: "Vacant",
 }
 
 export type RentStatusBadgeProps = Omit<React.ComponentProps<typeof StatusBadge>, "tone"> & {
@@ -26,7 +19,7 @@ export function RentStatusBadge({ status, daysLate = 0, ...props }: RentStatusBa
   const showDays = daysLate > 0 && status !== "paid" && status !== "vacant"
   return (
     <StatusBadge tone={tones[status]} {...props}>
-      {labels[status]}
+      {rentStatusLabels[status]}
       {showDays ? `, ${daysLate} days` : null}
     </StatusBadge>
   )
