@@ -1,26 +1,185 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  /* Categorical series, checked with the dataviz validator (fixed order, never cycled) */
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  /* Text printed inside a series fill: white, except near-black on the amber slot */
+  --color-on-series: #ffffff;
+  --color-on-series-2: #1a1a1a;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  /* Status colors */
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  /* Raw brand palette (colorhunt 1E3B2F / 7F8C6A / C8B48A / F5F0E6) */
+  --color-forest: #1e3b2f;
+  --color-sage: #7f8c6a;
+  --color-sand: #c8b48a;
+  --color-cream: #f5f0e6;
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  /* Surfaces: cream page, slightly lighter cards so they lift off it */
+  --background: #f5f0e6;
+  --foreground: #1a2b22;
+  --card: #fbf8f2;
+  --card-foreground: #1a2b22;
+  --popover: #fffdf8;
+  --popover-foreground: #1a2b22;
+
+  /* Brand */
+  --primary: #1e3b2f; /* forest, 11:1 on cream */
+  --primary-foreground: #f5f0e6;
+  --secondary: #dfe3d4; /* light sage tint */
+  --secondary-foreground: #1e3b2f;
+  --muted: #ece6d8;
+  --muted-foreground: #5c6a4d; /* darkened sage, 5:1 on cream (raw sage fails for text) */
+  --accent: #ebe2cb; /* light sand tint, hovers and selected rows */
+  --accent-foreground: #1e3b2f;
+
+  /* Status: earthy so they sit with the palette, all >=4.5:1 as text on cream */
+  --destructive: #a63f33; /* brick */
+  --success: #357049;
+  --success-foreground: #f5f0e6;
+  --warning: #8a5a14; /* ochre, text-safe */
+  --warning-foreground: #fbf8f2;
+  --info: #3f6278;
+  --info-foreground: #f5f0e6;
+
+  --border: #ddd5c3;
+  --input: #d3cab6;
+  --ring: #7f8c6a;
+
+  --chart-1: #1e3b2f;
+  --chart-2: #7f8c6a;
+  --chart-3: #c8b48a;
+  --chart-4: #c98a2e;
+  --chart-5: #3f6278;
+  --series-1: #2f7d4f;
+  --series-2: #d6951f;
+  --series-3: #3f72b0;
+  --series-4: #c4553a;
+  --radius: 0.625rem;
+
+  /* Sidebar: forest panel with sand highlights */
+  --sidebar: #1e3b2f;
+  --sidebar-foreground: #f5f0e6;
+  --sidebar-primary: #c8b48a;
+  --sidebar-primary-foreground: #1e3b2f;
+  --sidebar-accent: #2a4d3e;
+  --sidebar-accent-foreground: #f5f0e6;
+  --sidebar-border: #2f5242;
+  --sidebar-ring: #c8b48a;
+}
+
+.dark {
+  --background: #121f19;
+  --foreground: #ede7da;
+  --card: #182821;
+  --card-foreground: #ede7da;
+  --popover: #1b2c24;
+  --popover-foreground: #ede7da;
+
+  /* In dark mode sand takes over as primary; forest becomes the canvas */
+  --primary: #c8b48a;
+  --primary-foreground: #1e3b2f;
+  --secondary: #24382e;
+  --secondary-foreground: #ede7da;
+  --muted: #1f3128;
+  --muted-foreground: #a3ad91;
+  --accent: #2a4136;
+  --accent-foreground: #ede7da;
+
+  --destructive: #e07a6c;
+  --success: #7dbf94;
+  --success-foreground: #121f19;
+  --warning: #e0ae5c;
+  --warning-foreground: #121f19;
+  --info: #8db0c9;
+  --info-foreground: #121f19;
+
+  --border: rgb(237 231 218 / 10%);
+  --input: rgb(237 231 218 / 15%);
+  --ring: #a3ad91;
+
+  --chart-1: #c8b48a;
+  --chart-2: #a3ad91;
+  --chart-3: #6fa085;
+  --chart-4: #e0ae5c;
+  --chart-5: #8db0c9;
+  --series-1: #4f9e6c;
+  --series-2: #bf8626;
+  --series-3: #5f8fcb;
+  --series-4: #d66f53;
+
+  --sidebar: #0e1813;
+  --sidebar-foreground: #ede7da;
+  --sidebar-primary: #c8b48a;
+  --sidebar-primary-foreground: #1e3b2f;
+  --sidebar-accent: #1f3128;
+  --sidebar-accent-foreground: #ede7da;
+  --sidebar-border: rgb(237 231 218 / 8%);
+  --sidebar-ring: #c8b48a;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
 }
