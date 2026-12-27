@@ -62,14 +62,17 @@ export function monthName(iso: string): string {
   return monthOnly.format(new Date(iso))
 }
 
+/**
+ * Digits without the country code or leading zero. People mix the two (+254 0712...,
+ * 00254 712...), and no Kenyan mobile number starts with 0 or 254 after them.
+ */
+export function localPhoneDigits(raw: string): string {
+  return raw.replace(/\D/g, "").replace(/^0*(?:254)?0*/, "")
+}
+
 /** The 9 digits after +254, or null if this is not a Kenyan mobile number. */
 function kenyanLocalDigits(raw: string): string | null {
-  const digits = raw.replace(/\D/g, "")
-  const local = digits.startsWith("254")
-    ? digits.slice(3)
-    : digits.startsWith("0")
-      ? digits.slice(1)
-      : digits
+  const local = localPhoneDigits(raw)
   return /^[17]\d{8}$/.test(local) ? local : null
 }
 
@@ -79,7 +82,7 @@ export function normalizePhone(raw: string): string | null {
   return local ? `254${local}` : null
 }
 
-/** Accepts 0712345678, 712345678, +254 712 345 678 and returns +254 712 345 678. */
+/** Accepts 0712345678, 712345678, +254 0712 345 678, 00254712345678 and returns +254 712 345 678. */
 export function formatPhone(raw: string): string {
   const local = kenyanLocalDigits(raw)
   if (!local) return raw

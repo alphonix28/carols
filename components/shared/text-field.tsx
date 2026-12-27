@@ -11,6 +11,8 @@ export type TextFieldProps = Omit<React.ComponentProps<typeof Input>, "onChange"
   description?: React.ReactNode
   error?: string
   optional?: boolean
+  /** For the input itself; className goes to the whole field. */
+  inputClassName?: string
 }
 
 export function TextField({
@@ -22,6 +24,7 @@ export function TextField({
   error,
   optional,
   className,
+  inputClassName,
   ...inputProps
 }: TextFieldProps) {
   const describedBy = [description && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ")
@@ -38,7 +41,7 @@ export function TextField({
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
         required={!optional}
-        className="h-11 md:h-9"
+        className={cn("h-11 md:h-9", inputClassName)}
         {...inputProps}
       />
       {description ? <FieldDescription id={`${id}-hint`}>{description}</FieldDescription> : null}

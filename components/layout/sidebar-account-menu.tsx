@@ -1,5 +1,6 @@
 "use client"
 
+import { startTransition } from "react"
 import Link from "next/link"
 import { ChevronsUpDownIcon, FileTextIcon, LogOutIcon, SettingsIcon, SmartphoneIcon } from "lucide-react"
 
@@ -14,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
 import { ThemeMenuGroup } from "@/components/shared/theme-menu-group"
+import { signOut } from "@/lib/actions/sign-in"
 import type { VacantUnit } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -93,7 +95,12 @@ export function SidebarAccountMenu({
               <SettingsIcon aria-hidden />
               Organisation settings
             </DropdownMenuItem>
-            <DropdownMenuItem render={<Link href="/" onClick={close} />}>
+            <DropdownMenuItem
+              onClick={() => {
+                close()
+                startTransition(() => signOut())
+              }}
+            >
               <LogOutIcon aria-hidden />
               Sign out
             </DropdownMenuItem>

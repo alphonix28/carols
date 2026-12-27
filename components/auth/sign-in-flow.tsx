@@ -1,152 +1,108 @@
 "use client"
 
-import { useState } from "react"
-import { Building2Icon, HouseIcon } from "lucide-react"
+import { useState, useTransition } from "react"
+import { unstable_rethrow } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
-import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group"
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp"
-import { ItemGroup } from "@/components/ui/item"
-import { RoleLink } from "@/components/auth/role-link"
-import { SignInStepHeading } from "@/components/auth/sign-in-step-heading"
-import { formatPhone, normalizePhone } from "@/lib/format"
+import { DigitsStep } from "@/components/auth/digits-step"
+import { PhoneStep } from "@/components/auth/phone-step"
+import { SampleNumbers, type SampleNumber } from "@/components/auth/sample-numbers"
+import { lookUpPhone, signIn } from "@/lib/actions/sign-in"
 import { cn } from "@/lib/utils"
+import type { SignInCheck } from "@/lib/validations/sign-in"
 
-const CODE_LENGTH = 6
-
-type Step = "phone" | "code" | "role"
+const OFFLINE_MESSAGE = "Could not reach Carols. Check your data or Wi-Fi and try again."
 
 export type SignInFlowProps = React.ComponentProps<"div"> & {
-  /** Where the sample tenant lives, e.g. "Kilimani Court, KIL-A102". */
-  tenantHome: string
+  sampleNumbers: SampleNumber[]
+  /** ID digits of the sample tenant, shown so the demo can be tried. */
+  sampleIdDigits: string
 }
 
-// Demo only: no SMS goes out and any six digits are accepted. The steps match
-// what a real phone sign-in would ask so the screens can be tried end to end.
-export function SignInFlow({ tenantHome, className, ...props }: SignInFlowProps) {
-  const [step, setStep] = useState<Step>("phone")
+export function SignInFlow({ sampleNumbers, sampleIdDigits, className, ...props }: SignInFlowProps) {
   const [phone, setPhone] = useState("")
-  const [phoneError, setPhoneError] = useState<string>()
-  const [code, setCode] = useState("")
+  /** Null until the phone number is known. */
+  const [check, setCheck] = useState<SignInCheck | null>(null)
+  const [digits, setDigits] = useState("")
+  const [error, setError] = useState<string>()
+  const [pending, startTransition] = useTransition()
 
-  function submitPhone(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!normalizePhone(phone)) {
-      setPhoneError("Enter a Kenyan mobile number, like 712 345 678.")
-      return
-    }
-    setPhoneError(undefined)
-    setCode("")
-    setStep("code")
+  function goTo(next: SignInCheck | null, message?: string) {
+    setCheck(next)
+    setDigits("")
+    setError(message)
   }
 
-  function submitCode(event?: React.FormEvent<HTMLFormElement>) {
-    event?.preventDefault()
-    if (code.length === CODE_LENGTH) setStep("role")
+  function submitPhone(value: string) {
+    setPhone(value)
+    setError(undefined)
+    startTransition(async () => {
+      try {
+        const result = await lookUpPhone(value)
+        if (result.ok) goTo(result.check)
+        else setError(result.message)
+      } catch {
+        setError(OFFLINE_MESSAGE)
+      }
+    })
+  }
+
+  function submitDigits(value: string) {
+    if (!check || pending) return
+    setError(undefined)
+    startTransition(async () => {
+      try {
+        const result = await signIn({ phone, check, digits: value })
+        goTo(result.smsOnly ? "sms" : check, result.message)
+      } catch (caught) {
+        // Signing in ends in a redirect to their home; let that through.
+        unstable_rethrow(caught)
+        goTo(check, OFFLINE_MESSAGE)
+      }
+    })
   }
 
   return (
-    <div className={cn("flex flex-col gap-5", className)} {...props}>
-      {step === "phone" ? (
+    <div className={cn("flex flex-col gap-6", className)} {...props}>
+      {check === null ? (
         <>
-          <SignInStepHeading title="Sign in" description="We send a 6 digit code to your phone by SMS." />
-          <form noValidate onSubmit={submitPhone} className="flex flex-col gap-4">
-            <Field data-invalid={phoneError ? true : undefined}>
-              <FieldLabel htmlFor="phone">Phone number</FieldLabel>
-              <InputGroup className="h-11 md:h-9">
-                <InputGroupAddon>
-                  <InputGroupText>+254</InputGroupText>
-                </InputGroupAddon>
-                <InputGroupInput
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel-national"
-                  placeholder="712 345 678"
-                  value={phone}
-                  onChange={(event) => setPhone(event.target.value)}
-                  aria-invalid={phoneError ? true : undefined}
-                  aria-describedby={phoneError ? "phone-error" : "phone-hint"}
-                />
-              </InputGroup>
-              {phoneError ? (
-                <FieldError id="phone-error">{phoneError}</FieldError>
-              ) : (
-                <FieldDescription id="phone-hint">Safaricom, Airtel or Telkom. 07 and 01 numbers both work.</FieldDescription>
-              )}
-            </Field>
-            <Button type="submit" className="h-11 md:h-9">
-              Send code
-            </Button>
-          </form>
-          <p className="text-sm text-muted-foreground">
-            This is a demo with sample data. No SMS is sent and no account is created.
-          </p>
-        </>
-      ) : null}
-
-      {step === "code" ? (
-        <>
-          <SignInStepHeading
-            title="Enter the code"
-            description={`A real sign-in would text a code to ${formatPhone(phone)}. For this demo, any ${CODE_LENGTH} digits work.`}
+          <PhoneStep
+            phone={phone}
+            onPhoneChange={setPhone}
+            onContinue={() => submitPhone(phone)}
+            pending={pending}
+            error={error}
           />
-          <form onSubmit={submitCode} className="flex flex-col gap-4">
-            <Field>
-              <FieldLabel htmlFor="code">Code</FieldLabel>
-              <InputOTP
-                id="code"
-                name="code"
-                maxLength={CODE_LENGTH}
-                inputMode="numeric"
-                pattern="^[0-9]*$"
-                autoComplete="one-time-code"
-                autoFocus
-                value={code}
-                onChange={setCode}
-                onComplete={() => setStep("role")}
-              >
-                <InputOTPGroup>
-                  {Array.from({ length: CODE_LENGTH }, (_, index) => (
-                    <InputOTPSlot key={index} index={index} className="size-11 text-base" />
-                  ))}
-                </InputOTPGroup>
-              </InputOTP>
-            </Field>
-            <Button type="submit" className="h-11 md:h-9" disabled={code.length < CODE_LENGTH}>
-              Confirm code
+          <SampleNumbers numbers={sampleNumbers} onPick={submitPhone} disabled={pending} />
+        </>
+      ) : (
+        <DigitsStep
+          // A new check is a new question, so start with fresh boxes and focus.
+          key={check}
+          check={check}
+          phone={phone}
+          digits={digits}
+          onDigitsChange={setDigits}
+          onFilled={submitDigits}
+          pending={pending}
+          error={error}
+          hint={check === "id" ? `Demo: the sample digits are ${sampleIdDigits}.` : "Demo: no SMS is sent. Any 6 digits work."}
+        >
+          <p className="text-sm text-muted-foreground">
+            This phone will remember you, so next time you only tap once. If you share it, sign out when you are done.
+          </p>
+          <div className="flex flex-col items-start">
+            {check === "id" ? (
+              <Button variant="link" className="h-11 px-0" disabled={pending} onClick={() => goTo("sms")}>
+                Text me a code instead
+              </Button>
+            ) : null}
+            <Button variant="link" className="h-11 px-0" disabled={pending} onClick={() => goTo(null)}>
+              Use a different number
             </Button>
-          </form>
-          <Button variant="link" className="h-auto self-start p-0" onClick={() => setStep("phone")}>
-            Use a different number
-          </Button>
-        </>
-      ) : null}
-
-      {step === "role" ? (
-        <>
-          <SignInStepHeading title="Continue as" description={`Signed in as ${formatPhone(phone)}.`} />
-          <ItemGroup className="gap-2">
-            <RoleLink
-              href="/dashboard"
-              icon={<Building2Icon />}
-              title="Landlord"
-              description="Rent collected, tenants, applications and repairs across your properties."
-            />
-            <RoleLink
-              href="/tenant"
-              icon={<HouseIcon />}
-              title="Tenant"
-              description={`Your balance, Paybill details and repair requests for ${tenantHome}.`}
-            />
-          </ItemGroup>
-          <Button variant="link" className="h-auto self-start p-0" onClick={() => setStep("phone")}>
-            Sign in with another number
-          </Button>
-        </>
-      ) : null}
+          </div>
+        </DigitsStep>
+      )}
     </div>
   )
 }

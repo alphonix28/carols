@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import { SignOutButton } from "@/components/auth/sign-out-button"
 import { BalanceCard } from "@/components/tenant/balance-card"
 import { NoticeCard } from "@/components/tenant/notice-card"
 import { PaybillCard } from "@/components/tenant/paybill-card"
@@ -24,6 +25,7 @@ export default function TenantHomePage() {
       <PaybillCard paybill={account.paybill} accountNumber={account.accountNumber} />
       <RepairsCard requests={tenantRepairs.filter(isOpenRequest)} />
       {latestNotice ? <NoticeCard notice={latestNotice} href="/tenant/notices" /> : null}
+      <SignOutButton />
     </TenantPage>
   )
 }
